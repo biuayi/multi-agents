@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentHub MCP Stdio Tools Contract",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "list_peers",
+      "cli": "agenthub peers",
+      "description": "List active AgentHub sessions with status, status_reason, workdir, and unread message counts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "include_exited": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    {
+      "name": "send_message",
+      "cli": "agenthub send <to> <body>",
+      "description": "Send a cross-agent message with optional guarded wakeup.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["to", "body"],
+        "properties": {
+          "to": { "type": "string" },
+          "body": { "type": "string" },
+          "thread_id": { "type": "string" },
+          "wake": { "type": "boolean", "default": true },
+          "session": { "type": "string", "description": "Explicit sender session override for shared-process agents." }
+        }
+      }
+    },
+    {
+      "name": "read_inbox",
+      "cli": "agenthub inbox [--ack <id>]",
+      "description": "Read messages addressed to this session; reading automatically deduplicates queued wakeups.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "unread_only": { "type": "boolean", "default": true },
+          "limit": { "type": "integer", "default": 20 },
+          "ack": { "type": "boolean", "default": false },
+          "session": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "ack_message",
+      "cli": "agenthub inbox --ack <id>",
+      "description": "Acknowledge a processed inbox message.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["message_id"],
+        "properties": {
+          "message_id": { "type": "integer" },
+          "session": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "wait_for_reply",
+      "cli": "agenthub wait --thread <id>",
+      "description": "Block on Daemon EventHub until a matching thread reply arrives or timeout elapses.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["thread_id"],
+        "properties": {
+          "thread_id": { "type": "string" },
+          "timeout_sec": { "type": "integer", "default": 60 },
+          "session": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "wait_for_status",
+      "cli": "agenthub wait --peer <name> --status <list>",
+      "description": "Event-driven wait for a target peer session to enter one of the requested statuses.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["peer", "statuses"],
+        "properties": {
+          "peer": { "type": "string" },
+          "statuses": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["running", "waiting_input", "done", "idle", "exited", "error"] }
+          },
+          "timeout_sec": { "type": "integer", "default": 120 }
+        }
+      }
+    },
+    {
+      "name": "peek_peer",
+      "cli": "agenthub peek <name> [--lines 40]",
+      "description": "Read-only ANSI-stripped snapshot of the target peer pane's last N lines.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["peer"],
+        "properties": {
+          "peer": { "type": "string" },
+          "lines": { "type": "integer", "default": 40, "minimum": 1, "maximum": 200 }
+        }
+      }
+    }
+  ]
+}

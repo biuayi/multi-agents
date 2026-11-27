@@ -1,0 +1,5 @@
+{
+  "name": "AgentHub",
+  "description": "WSL heterogeneous multi-agent control plane and cross-terminal communication bus with Focus xterm.js, Grid Peek overview, and guarded wakeup engine.",
+  "requestFramePermissions": []
+}
